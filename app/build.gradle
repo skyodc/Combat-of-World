@@ -1,0 +1,22 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.mbozguven.compasswars"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.mbozguven.compasswars"
+        minSdk 23
+        targetSdk 35
+        versionCode 2
+        versionName "1.1"
+    }
+
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+}

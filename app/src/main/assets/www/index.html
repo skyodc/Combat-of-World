@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compass Wars Play Ready</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>Compass Wars Play Ready</h1>
+        <p>v13 tabanı korunarak Kosova ve Batı Sahra güvenli marker olarak eklendi.</p>
+      </div>
+      <div class="top-actions">
+        <label class="start-select">Başlangıç Ülkesi <select id="startCountrySelect"></select></label>
+        <button id="warModeBtn" class="active-mode">Savaş</button>
+        <button id="domesticModeBtn">İç İşleri</button>
+        <button id="diplomacyModeBtn">Diplomasi</button>
+        <button id="newGameBtn">Yeni Oyun</button>
+        <button id="zoomInBtn">+</button>
+        <button id="zoomOutBtn">−</button>
+        <button id="centerMapBtn">Ortala</button>
+        <button id="bordersBtn">Kendi Sınırlarımı Göster</button>
+        <button id="renameCountryBtn">İsim İçin Fetih 0/3</button>
+        <button id="nextTurnBtn">Hedef Seç</button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <section class="map-card">
+        <div class="map-header">
+          <strong>Harita</strong>
+          <span id="turnInfo">Tur: 1</span>
+          <span id="yearInfo">Yıl: 2026</span>
+        </div>
+
+        <svg id="map" viewBox="0 0 1100 760" aria-label="Compass Wars haritası"></svg>
+
+        <div class="legend">
+          <span><i class="owned-dot"></i> Senin imparatorluğun</span>
+          <span><i class="sea-dot"></i> Deniz aşırı rota</span>
+          <span><i class="target-dot"></i> Hedef</span>
+          <span><i class="neutral-dot"></i> Bağımsız ülkeler</span>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="mini-stats">
+          <div><span>Kontrol</span><strong id="ownedCount">1</strong></div>
+          <div><span>Zenginlik</span><strong id="wealthInfo">-</strong></div>
+          <div><span>Teknoloji</span><strong id="techInfo">-</strong></div>
+        </div>
+
+        <div class="compass-card">
+          <div id="compass" class="compass">
+            <div class="needle"></div>
+            <span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">W</span>
+          </div>
+          <div>
+            <span class="muted">Gelen Yön</span>
+            <strong id="directionText">-</strong>
+            <small id="routeType">Beklemede</small>
+          </div>
+        </div>
+
+        <div id="modePanel" class="mode-card">
+          <h3>Savaş Modu</h3>
+          <p class="mode-desc">Haritadan saldırı hedefi seçilir; uzaklık ve teknoloji üstünlüğü sonucu etkiler.</p>
+          <div id="domesticActions" class="domestic-actions hidden"></div>
+          <div id="diplomacyBox" class="diplomacy-box hidden">
+            <label>Ülke seç <select id="diplomacyCountrySelect"></select></label>
+            <div id="diplomacyInfo" class="diplomacy-info">Ülke seç.</div>
+            <button id="requestAllianceBtn">Müttefiklik Teklif Et</button>
+            <button id="askAidBtn" disabled>En Fazla 3 Müttefikten Yardım İste</button>
+            <h4>Müttefikler</h4>
+            <ul id="alliesList"></ul>
+          </div>
+        </div>
+
+        <div id="renamePanel" class="rename-card hidden">
+          <h3>Ülke Adını Değiştir</h3>
+          <p id="renameHint">3 fetih sonrası açılır.</p>
+          <div class="rename-row">
+            <input id="renameInput" type="text" maxlength="32" placeholder="Yeni ülke adı" />
+            <button id="applyRenameBtn">Uygula</button>
+          </div>
+        </div>
+
+        <div class="event-card">
+          <h2 id="selectedCountry">Harita yükleniyor...</h2>
+          <p id="eventText">İnternet bağlantısı açık olmalı. Harita CDN üzerinden alınır.</p>
+          <div class="actions">
+            <button id="fightBtn" disabled>Savaş</button>
+            <button id="passBtn" disabled>Pas Geç</button>
+          </div>
+        </div>
+
+        <div id="conquestPanel" class="conquest-card hidden">
+          <h3>Fetih Yönetimi</h3>
+          <p>Yönetim biçimini seç.</p>
+          <div class="conquest-actions">
+            <button id="annexBtn">Ülkene Kat</button>
+            <button id="puppetBtn">Kukla Yap</button>
+            <button id="tributeBtn">Vergiye Bağla</button>
+          </div>
+          <small>Ülkene Kat: tüm combat eklenir. Kukla: isim kalır, renk sana döner, her tur %14 katkı verir. Vergi: her tur %5 katkı verir.</small>
+        </div>
+
+        <div class="combat-card">
+          <h3>Combat Değerleri</h3>
+          <div id="combatStatus" class="combat-status">Henüz savaş yok.</div>
+          <div class="combat-grid">
+            <div class="combat-side">
+              <strong id="attackerName">Saldıran</strong>
+              <span>Asker: <b id="attackerSoldiers">-</b></span>
+              <span>Uçak: <b id="attackerAircraft">-</b></span>
+              <span>Tank: <b id="attackerTanks">-</b></span>
+              <span>Denizaltı: <b id="attackerSubs">-</b></span>
+            </div>
+            <div class="combat-side">
+              <strong id="defenderName">Savunan</strong>
+              <span>Asker: <b id="defenderSoldiers">-</b></span>
+              <span>Uçak: <b id="defenderAircraft">-</b></span>
+              <span>Tank: <b id="defenderTanks">-</b></span>
+              <span>Denizaltı: <b id="defenderSubs">-</b></span>
+            </div>
+          </div>
+          <div class="chance-bar"><i id="chanceFill"></i></div>
+          <small id="chanceText">Kazanma ihtimali: -</small>
+        </div>
+
+        <div class="log-card">
+          <h3>Oyun Günlüğü</h3>
+          <ul id="logList"></ul>
+        </div>
+
+        <div class="note-card">
+          <strong>Yeni mekanikler</strong>
+          <p>Varsayılan harita sadece senin ülkelerini ve komşularını gösterir. Dünya Haritası Göster butonuyla tüm dünyaya bakabilirsin. Yenilen saldırgan toprak kaybetmez, combat değerleri %20 düşer.</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <script src="game.js"></script>
+<div id="countryTooltip" class="country-tooltip hidden"></div>
+
+<div id="mainMenu" class="main-menu">
+  <div class="menu-card">
+    <h1>Compass Wars</h1>
+    <p>Strateji, diplomasi ve fetih oyunu</p>
+    <div class="menu-buttons">
+      <button id="menuNewGame">Yeni Oyun</button>
+      <button id="menuContinue">Devam Et</button>
+      <button id="menuSettings">Ayarlar</button>
+      <button id="menuStats">İstatistikler</button>
+      <button id="menuClose">Oyuna Dön</button>
+    </div>
+  </div>
+</div>
+
+<div id="settingsPanel" class="modal-panel hidden">
+  <div class="modal-card">
+    <h2>Ayarlar</h2>
+    <label><input type="checkbox" id="settingAnimations" checked /> Animasyonlar açık</label>
+    <label><input type="checkbox" id="settingAutoSave" checked /> Otomatik kayıt açık</label>
+    <label>Harita yakınlaştırma hızı <input type="range" id="settingZoomSpeed" min="1" max="5" value="3" /></label>
+    <button id="settingsClose">Kapat</button>
+  </div>
+</div>
+
+<div id="statsPanel" class="modal-panel hidden">
+  <div class="modal-card">
+    <h2>İstatistikler ve Başarımlar</h2>
+    <div id="statsContent">Henüz istatistik yok.</div>
+    <button id="statsClose">Kapat</button>
+  </div>
+</div>
+
+</body>
+</html>

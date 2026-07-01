@@ -1,0 +1,908 @@
+:root {
+  --bg: #0d1424;
+  --card: #172238;
+  --card-2: #202d49;
+  --text: #f8fafc;
+  --muted: #9aa8c7;
+  --sea: #0b3157;
+  --sea2: #0f456f;
+  --border: rgba(255,255,255,.78);
+  --owned: #22c7a7;
+  --target: #ffd166;
+  --danger: #ef6a6a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 10% 10%, rgba(34,199,167,.16), transparent 28%),
+    radial-gradient(circle at 85% 70%, rgba(255,209,102,.14), transparent 34%),
+    var(--bg);
+}
+
+.app {
+  width: min(1480px, 96vw);
+  margin: auto;
+  padding: 22px 0;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.topbar h1 {
+  margin: 0 0 6px;
+  letter-spacing: -0.045em;
+}
+
+.topbar p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+button {
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-weight: 900;
+  cursor: pointer;
+  color: #111827;
+  background: var(--target);
+  transition: transform .15s ease, opacity .15s ease, filter .15s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 18px;
+}
+
+.map-card, .panel > div {
+  background: rgba(23,34,56,.95);
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 24px;
+  box-shadow: 0 18px 55px rgba(0,0,0,.25);
+}
+
+.map-card {
+  padding: 16px;
+}
+
+.map-header {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+#map {
+  width: 100%;
+  min-height: 620px;
+  display: block;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sea2), var(--sea));
+}
+
+.country {
+  stroke: var(--border);
+  stroke-width: .8;
+  cursor: pointer;
+  transition: fill .45s ease, filter .25s ease, stroke .25s ease, stroke-width .25s ease;
+}
+
+.country:hover {
+  filter: brightness(1.18);
+}
+
+.country.owned {
+  fill: var(--owned);
+}
+
+.country.internal {
+  stroke: var(--owned);
+  stroke-width: .15;
+}
+
+.country.selected {
+  filter: drop-shadow(0 0 13px white) brightness(1.35);
+  stroke: white;
+  stroke-width: 2.4;
+}
+
+.country.target {
+  fill: var(--target) !important;
+  filter: drop-shadow(0 0 16px var(--target));
+  stroke: white;
+  stroke-width: 2.4;
+}
+
+.country.conquer {
+  animation: pulse .75s ease;
+}
+
+.country.lost {
+  animation: shake .55s ease;
+}
+
+@keyframes pulse {
+  0% { filter: brightness(1); }
+  45% { filter: brightness(1.8) drop-shadow(0 0 22px var(--owned)); }
+  100% { filter: brightness(1); }
+}
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+.country-label, .empire-label, .sea-label {
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(0,0,0,.65);
+  stroke-width: 3px;
+  text-anchor: middle;
+}
+
+.country-label {
+  fill: rgba(255,255,255,.84);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.empire-label {
+  fill: white;
+  font-size: 18px;
+  font-weight: 950;
+  letter-spacing: .08em;
+  stroke-width: 5px;
+}
+
+.sea-label {
+  fill: rgba(190,225,255,.55);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: .13em;
+  stroke-width: 4px;
+}
+
+.sea-route {
+  fill: none;
+  stroke: #8bd3ff;
+  stroke-width: 4;
+  stroke-dasharray: 12 10;
+  filter: drop-shadow(0 0 8px #8bd3ff);
+  animation: dash 1.1s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes dash {
+  to { stroke-dashoffset: -44; }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.owned-dot { background: var(--owned); }
+.sea-dot { background: #8bd3ff; }
+.target-dot { background: var(--target); }
+.neutral-dot { background: linear-gradient(90deg, #f87171, #60a5fa, #a78bfa, #facc15); }
+
+.panel {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.scorebox {
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.scorebox span, .muted {
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.scorebox strong {
+  color: var(--owned);
+  font-size: 44px;
+}
+
+.compass-card {
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.compass {
+  width: 140px;
+  height: 140px;
+  border-radius: 999px;
+  position: relative;
+  border: 4px solid rgba(255,255,255,.12);
+  background: radial-gradient(circle, #273655, #111a2d);
+  box-shadow: inset 0 0 22px rgba(0,0,0,.4);
+}
+
+.compass.spin {
+  animation: spin .85s ease;
+}
+
+@keyframes spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(720deg); }
+}
+
+.needle {
+  position: absolute;
+  left: 66px;
+  top: 14px;
+  width: 8px;
+  height: 58px;
+  background: var(--target);
+  clip-path: polygon(50% 0, 100% 100%, 50% 82%, 0 100%);
+  transform-origin: 50% 56px;
+  transition: transform .5s ease;
+}
+
+.compass span {
+  position: absolute;
+  font-weight: 950;
+}
+
+.n { top: 8px; left: 62px; }
+.e { top: 58px; right: 12px; }
+.s { bottom: 8px; left: 63px; }
+.w { top: 58px; left: 12px; }
+
+#directionText {
+  display: block;
+  margin-top: 6px;
+  font-size: 30px;
+}
+
+#routeType {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  color: #cde9ff;
+  background: rgba(139,211,255,.12);
+  font-weight: 800;
+}
+
+.event-card, .log-card, .note-card {
+  padding: 18px;
+}
+
+.event-card h2, .log-card h3 {
+  margin: 0 0 10px;
+}
+
+.event-card p, .note-card p {
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+.actions {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+#fightBtn { background: var(--danger); }
+#passBtn { background: #dbe4f0; }
+
+.log-card ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  max-height: 240px;
+  overflow: auto;
+}
+
+.log-card li {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 1050px) {
+  .game-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+
+.start-select {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.start-select select {
+  min-width: 210px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #111a2d;
+  color: var(--text);
+  font-weight: 800;
+}
+
+.combat-card {
+  padding: 18px;
+}
+
+.combat-card h3 {
+  margin: 0 0 10px;
+}
+
+.combat-status {
+  color: var(--muted);
+  margin-bottom: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.combat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.combat-side {
+  background: rgba(255,255,255,.055);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px;
+  padding: 12px;
+  display: grid;
+  gap: 7px;
+}
+
+.combat-side strong {
+  color: white;
+  margin-bottom: 4px;
+}
+
+.combat-side span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.combat-side b {
+  color: var(--text);
+}
+
+.chance-bar {
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255,255,255,.12);
+  margin-top: 12px;
+}
+
+.chance-bar i {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: var(--target);
+  transition: width .45s ease;
+}
+
+#chanceText {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+
+.map-header {
+  gap: 18px;
+}
+
+.start-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,.08);
+  color: var(--muted);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px;
+  padding: 8px 10px;
+  font-weight: 800;
+}
+
+.start-select select {
+  background: #101827;
+  color: white;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.mini-stats {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.mini-stats div {
+  background: rgba(255,255,255,.055);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.mini-stats span {
+  color: var(--muted);
+  display: block;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.mini-stats strong {
+  color: var(--owned);
+  display: block;
+  margin-top: 4px;
+  font-size: 24px;
+}
+
+.conquest-card {
+  padding: 18px;
+  border: 1px solid rgba(255,209,102,.25) !important;
+  background: linear-gradient(145deg, rgba(255,209,102,.13), rgba(23,34,56,.96)) !important;
+}
+
+.conquest-card.hidden {
+  display: none;
+}
+
+.conquest-card h3 {
+  margin: 0 0 8px;
+}
+
+.conquest-card p, .conquest-card small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.conquest-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+#annexBtn { background: #22c7a7; }
+#puppetBtn { background: #93c5fd; }
+#tributeBtn { background: #fbbf24; }
+
+.country.puppet-country {
+  stroke-dasharray: 4 3;
+  stroke-width: 1.5;
+}
+
+.country.tribute-country {
+  filter: saturate(.75);
+}
+
+.country.revolt {
+  animation: revolt 1s ease;
+}
+
+@keyframes revolt {
+  0%,100% { filter: none; }
+  30% { filter: drop-shadow(0 0 18px #ff3b3b) brightness(1.8); }
+  60% { filter: drop-shadow(0 0 18px #ff3b3b) brightness(1.2); }
+}
+
+.puppet-label {
+  fill: #dbeafe;
+  font-size: 13px;
+}
+
+@media (max-width: 1050px) {
+  .mini-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+#mapModeBtn {
+  background: #93c5fd;
+}
+
+.country[display="none"] {
+  pointer-events: none;
+}
+
+.map-card {
+  position: relative;
+}
+
+.map-card::after {
+  content: "Yerel görünüm: oyuncu ülkesi + kara/deniz komşuları";
+  position: absolute;
+  right: 26px;
+  bottom: 54px;
+  background: rgba(15, 23, 42, .72);
+  border: 1px solid rgba(255,255,255,.12);
+  color: rgba(255,255,255,.72);
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* v8 map UX */
+.app {
+  width: min(1740px, 98vw);
+}
+
+.game-layout {
+  grid-template-columns: minmax(0, 1fr) 400px;
+}
+
+#map {
+  min-height: 760px;
+  cursor: grab;
+}
+
+#map:active {
+  cursor: grabbing;
+}
+
+#zoomInBtn, #zoomOutBtn, #centerMapBtn {
+  background: #c4b5fd;
+}
+
+#zoomInBtn, #zoomOutBtn {
+  min-width: 46px;
+  font-size: 18px;
+  padding: 10px 14px;
+}
+
+.map-card::after {
+  content: "Sürükle: haritayı gez | + / −: zoom | Ortala: seçili bölge";
+}
+
+.country {
+  vector-effect: non-scaling-stroke;
+}
+
+.country-label, .empire-label, .sea-label {
+  vector-effect: non-scaling-stroke;
+}
+
+@media (max-width: 1200px) {
+  #map {
+    min-height: 640px;
+  }
+  .game-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* v10 modes */
+#warModeBtn, #domesticModeBtn, #diplomacyModeBtn {
+  background: #dbe4f0;
+}
+
+#warModeBtn.active-mode, #domesticModeBtn.active-mode, #diplomacyModeBtn.active-mode {
+  background: #e11d48;
+  color: white;
+}
+
+.mode-card {
+  padding: 18px;
+  border: 1px solid rgba(225,29,72,.22) !important;
+  background: linear-gradient(145deg, rgba(225,29,72,.10), rgba(23,34,56,.96)) !important;
+}
+
+.mode-card h3 {
+  margin: 0 0 8px;
+}
+
+.mode-card p, .mode-card small, .domestic-action span, .domestic-action small, .diplomacy-info span, .diplomacy-info small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.domestic-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.domestic-action {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 16px;
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.domestic-action button {
+  margin-top: 4px;
+  background: #22c55e;
+}
+
+.diplomacy-box {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.diplomacy-box select {
+  width: 100%;
+  background: #101827;
+  color: white;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 10px;
+  padding: 9px;
+  margin-top: 6px;
+}
+
+.diplomacy-info {
+  display: grid;
+  gap: 4px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+#requestAllianceBtn {
+  background: #93c5fd;
+}
+
+#askAidBtn {
+  background: #fbbf24;
+}
+
+#alliesList {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.country-tooltip {
+  position: fixed;
+  z-index: 9999;
+  max-width: 340px;
+  background: rgba(15,23,42,.96);
+  color: white;
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 14px 34px rgba(0,0,0,.36);
+  border-radius: 14px;
+  padding: 10px 12px;
+  pointer-events: none;
+  font-size: 13px;
+}
+
+.country-tooltip strong, .country-tooltip span, .country-tooltip small {
+  display: block;
+}
+
+.country-tooltip span {
+  color: #cbd5e1;
+  margin-top: 4px;
+}
+
+.country-tooltip small {
+  color: #94a3b8;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+.country.owned {
+  fill: #e11d48 !important;
+}
+
+/* v11 targeted war */
+#bordersBtn {
+  background: #fb7185;
+  color: white;
+}
+
+.country {
+  transition: fill .3s ease, opacity .25s ease, filter .25s ease, stroke .25s ease, stroke-width .25s ease;
+}
+
+.country.borders-muted {
+  opacity: .20;
+  filter: grayscale(1);
+  stroke: rgba(255,255,255,.18);
+}
+
+.country.borders-highlight {
+  opacity: 1;
+  filter: drop-shadow(0 0 14px #e11d48) brightness(1.18);
+  stroke: #ffffff;
+  stroke-width: 2.6;
+}
+
+.country.target {
+  fill: #facc15 !important;
+}
+
+.country.selected {
+  stroke: #e11d48;
+  stroke-width: 3;
+}
+
+#nextTurnBtn {
+  background: #e11d48;
+  color: white;
+}
+
+.event-card p strong {
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.mode-card {
+  border-color: rgba(225, 29, 72, .32) !important;
+}
+
+.combat-status {
+  color: #f8fafc;
+}
+
+#renameCountryBtn { background: #22c55e; color: white; }
+#renameCountryBtn:disabled { opacity: .45; }
+.map-card::after {
+  content: "Tüm dünya görünümü | Sürükle: haritayı gez | + / −: zoom | Kendi sınırlarım: highlight";
+}
+
+.rename-card {
+  padding: 18px;
+  border: 1px solid rgba(34,197,94,.28) !important;
+  background: linear-gradient(145deg, rgba(34,197,94,.12), rgba(23,34,56,.96)) !important;
+}
+.rename-card h3 { margin: 0 0 8px; }
+.rename-card p { color: var(--muted); line-height: 1.45; }
+.rename-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.rename-row input {
+  background: #101827;
+  color: white;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+#applyRenameBtn { background: #22c55e; color: white; }
+
+/* v14b: safe marker regions, does not touch base map polygons */
+.country.v14-marker-region {
+  stroke: #ffffff !important;
+  stroke-width: 2.5 !important;
+  filter: drop-shadow(0 0 9px rgba(255,255,255,.65));
+}
+.country.v14-marker-region:hover {
+  filter: drop-shadow(0 0 14px rgba(255,255,255,.95)) brightness(1.25);
+}
+
+/* Google Play ready UX additions */
+.main-menu, .modal-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 20%, rgba(225,29,72,.22), transparent 30%), rgba(2,6,23,.88);
+  backdrop-filter: blur(8px);
+}
+
+.menu-card, .modal-card {
+  width: min(520px, 92vw);
+  background: linear-gradient(145deg, rgba(23,34,56,.98), rgba(15,23,42,.98));
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 28px;
+  padding: 28px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.42);
+}
+
+.menu-card h1 {
+  margin: 0;
+  font-size: 44px;
+  letter-spacing: -0.06em;
+}
+
+.menu-card p {
+  color: var(--muted);
+  margin: 8px 0 22px;
+}
+
+.menu-buttons {
+  display: grid;
+  gap: 10px;
+}
+
+.menu-buttons button, .modal-card button {
+  width: 100%;
+}
+
+.modal-card h2 {
+  margin-top: 0;
+}
+
+.modal-card label {
+  display: block;
+  margin: 12px 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+#statsContent {
+  color: var(--muted);
+  line-height: 1.65;
+  background: rgba(255,255,255,.06);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+body.animations-off * {
+  transition: none !important;
+  animation: none !important;
+}
